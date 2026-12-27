@@ -125,7 +125,7 @@ docker run -p=8088:8088 easychen/cookiecloud:latest
 ```
 Default port 8088, image address [easychen/cookiecloud](https://hub.docker.com/r/easychen/cookiecloud)
 
-> The server image for this branch (per-site mode and expiry) is built by GitHub Actions and published to `ghcr.io/heiyugg/cookiecloud`. Replace `easychen/cookiecloud:latest` in the commands below with `ghcr.io/heiyugg/cookiecloud:latest`; port, data directory and usage are identical.
+> The server image for this repository (per-site mode and expiry) is built by GitHub Actions and published to `ghcr.io/heiyugg/cookiecloud`. Replace `easychen/cookiecloud:latest` in the commands below with `ghcr.io/heiyugg/cookiecloud:latest`; port, data directory and usage are identical.
 
 ###### Specify API Directory - Optional Step, Can Be Skipped
 

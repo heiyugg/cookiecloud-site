@@ -121,7 +121,7 @@ docker run -p=8088:8088 easychen/cookiecloud:latest
 ```
 默认端口 8088 ，镜像地址 [easychen/cookiecloud](https://hub.docker.com/r/easychen/cookiecloud)
 
-> 本分支（按网站模式、到期时间）的服务端镜像由 GitHub Actions 构建并发布到 `ghcr.io/heiyugg/cookiecloud`。把下面命令里的 `easychen/cookiecloud:latest` 换成 `ghcr.io/heiyugg/cookiecloud:latest` 即可，端口、数据目录和用法都一样。
+> 本仓库（按网站模式、到期时间）的服务端镜像由 GitHub Actions 构建并发布到 `ghcr.io/heiyugg/cookiecloud`。把下面命令里的 `easychen/cookiecloud:latest` 换成 `ghcr.io/heiyugg/cookiecloud:latest` 即可，端口、数据目录和用法都一样。
 
 ###### 指定API目录·可选步骤可跳过
 

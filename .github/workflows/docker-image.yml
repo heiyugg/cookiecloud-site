@@ -2,9 +2,9 @@ name: Docker Image
 
 # 手动发布多架构镜像到 GitHub Container Registry：ghcr.io/heiyugg/cookiecloud。
 #
-# 说明：这是 easychen/CookieCloud 的 fork，镜像源码（api/ 的最新实现，含按网站模式和
-# 到期时间）在 feature/per-site-share 分支；workflow_dispatch 要求本文件存在于默认分支
-# （main），所以这里默认 checkout 该分支构建，可用 source_ref 覆盖。
+# 说明：本仓库是 easychen/CookieCloud 的衍生版（按网站模式 + 到期时间），镜像源码是
+# api/ 目录的最新实现；workflow_dispatch 要求本文件存在于默认分支（main），
+# 所以这里默认 checkout main 构建，可用 source_ref 覆盖。
 #
 # 发布顺序：先推日期 tag → 校验 manifest 平台 → 再移动 latest，
 # 避免单架构构建把 latest 覆盖掉（issue #139）。
@@ -19,7 +19,7 @@ on:
       source_ref:
         description: "构建用的 git ref"
         required: true
-        default: feature/per-site-share
+        default: main
         type: string
       publish_latest:
         description: "校验通过后把 latest 指向本次构建"
