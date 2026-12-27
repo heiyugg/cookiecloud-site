@@ -135,12 +135,66 @@ export async function save_data(key: string, data: any): Promise<any> {
   return ret;
 }
 
+// ---------------------------------------------------------------------------
+// 经典配置：上传端的「全部共享」和下载端的「全部接收」各一份，结构相同，靠 type 区分方向
+
+// 上传端「全部共享」。键名沿用原版，所以老用户不用迁移
+export const CLASSIC_UPLOAD_KEY = 'COOKIE_SYNC_SETTING';
+// 下载端「全部接收」
+export const CLASSIC_DOWNLOAD_KEY = 'COOKIE_DOWNLOAD_SETTING';
+
+export interface ClassicConfig {
+  endpoint: string;
+  password: string;
+  interval: number;
+  // 一行一个域名关键词
+  domains: string;
+  uuid: string;
+  // 上传端是 up 或 pause，下载端是 down 或 pause
+  type: string;
+  keep_live: string;
+  with_storage: number;
+  blacklist: string;
+  headers: string;
+  expire_minutes: number;
+  crypto_type: string;
+}
+
+// 没有配置过时 load_data 返回 []，所以除了看是不是对象，还要看有没有 type
+export const isClassicConfig = (value: any): value is ClassicConfig =>
+  !!value && typeof value === 'object' && !Array.isArray(value) && !!value.type;
+
+const isPlainObject = (value: any): boolean => !!value && typeof value === 'object' && !Array.isArray(value);
+
+// 界面改成「上传端 / 下载端」之后，把旧的存储换成新的结构。每一步都可以重复执行
+export async function migrateSettings(): Promise<void> {
+  // 原版只有一份经典配置，下载方向的挪到下载端自己的键上，上传端这边先停着
+  const upload = await load_data(CLASSIC_UPLOAD_KEY);
+  let was_down = false;
+  if (isClassicConfig(upload) && upload.type == 'down') {
+    const download = await load_data(CLASSIC_DOWNLOAD_KEY);
+    if (!isClassicConfig(download)) await save_data(CLASSIC_DOWNLOAD_KEY, upload);
+    await save_data(CLASSIC_UPLOAD_KEY, { ...upload, type: 'pause' });
+    was_down = true;
+  }
+  // 按网站同步的总开关拆成上传、下载两个
+  const setting = await load_data("SITE_SYNC_SETTING");
+  if (isPlainObject(setting) && setting.up_enabled === undefined) {
+    await save_data("SITE_SYNC_SETTING", { ...setting, up_enabled: setting.enabled ? 1 : 0, down_enabled: setting.enabled ? 1 : 0 });
+  }
+  // 记住的页签：classic / site 换成 up / down
+  const mode = await load_data("UI_MODE");
+  if (mode === 'classic' || mode === 'site') {
+    await save_data("UI_MODE", mode === 'classic' && was_down ? 'down' : 'up');
+  }
+}
+
 export async function upload_cookie(payload: UploadPayload): Promise<any> {
   const { uuid, password } = payload;
   // console.log( payload );
   // none of the fields can be empty
   if (!password || !uuid) {
-    alert("Invalid parameters");
+    // 后台环境里没有 alert，只记角标并返回失败
     showBadge("err");
     return false;
   }
@@ -470,7 +524,11 @@ export interface SiteProfile {
 }
 
 export interface SiteSyncSetting {
-  enabled: number;
+  // 旧版的总开关。迁移后不再使用，留着只是为了读出旧数据
+  enabled?: number;
+  // 上传端、下载端里「单独网站」各自的自动同步开关
+  up_enabled: number;
+  down_enabled: number;
   endpoint: string;
   uuid: string;
   interval: number;

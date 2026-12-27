@@ -1,5 +1,5 @@
-import { load_data, save_data, remove_data, domainMatches, WIPE_LS_KEY } from '../utils/functions';
-import type { SiteProfile } from '../utils/functions';
+import { load_data, save_data, remove_data, domainMatches, WIPE_LS_KEY, isClassicConfig, CLASSIC_UPLOAD_KEY, CLASSIC_DOWNLOAD_KEY } from '../utils/functions';
+import type { ClassicConfig, SiteProfile } from '../utils/functions';
 
 // 到期或撤销后，这个网站的 localStorage 要清空：很多网站把登录凭证放在这里，只清 Cookie 退不干净。
 // 每个页面地址只清一次；清理任务保留期内，这个网站的其他页面地址第一次打开时也会被清
@@ -37,20 +37,20 @@ export default defineContentScript({
       const host = window.location.hostname;
       // 之前登记过的清理任务：这个页面地址还没清过的话现在清，清完就不做同步
       if (await wipeLocalStorageIfNeeded(host, false)) return false;
-      const config = await load_data("COOKIE_SYNC_SETTING");
+      const upload = await load_data(CLASSIC_UPLOAD_KEY);
+      const download = await load_data(CLASSIC_DOWNLOAD_KEY);
       const site_profiles: SiteProfile[] = await load_data("SITE_PROFILES");
       const profiles = Array.isArray(site_profiles) ? site_profiles : [];
 
-      // 经典模式的判断，逻辑保持不变：子串匹配，未配置时所有站点都采集
-      const has_classic = !!config && typeof config == 'object' && !!config.type;
-      let classic_matched = true;
-      if (config?.domains) {
-        const domains = config.domains?.trim().split("\n");
-        // Check if domain partially matches each domain in domains
-        classic_matched = domains.some((domain: string) => host.includes(domain));
-      }
-      const classic_down = has_classic && classic_matched && config.type == 'down';
-      const classic_capture = has_classic && classic_matched && config.type != 'down';
+      // 经典模式的判断，逻辑保持不变：子串匹配，没填关键词就是所有站点
+      const classicMatched = (config: ClassicConfig) =>
+        !config.domains || config.domains.trim().split("\n").some((domain: string) => host.includes(domain));
+      // 两份经典配置都没有时保持原版行为
+      const has_classic = isClassicConfig(upload) || isClassicConfig(download);
+      // 下载端「全部接收」开着时，往页面里写入 Local Storage
+      const classic_down = isClassicConfig(download) && download.type == 'down' && classicMatched(download);
+      // 上传端这边采集页面的 Local Storage，暂停时也采集，手动上传要用
+      const classic_capture = isClassicConfig(upload) && upload.type != 'down' && classicMatched(upload);
 
       // 按网站模式只处理域名组里的站点，用严格匹配
       const in_profiles = (direction: string) =>

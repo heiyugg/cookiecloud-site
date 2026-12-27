@@ -1,14 +1,23 @@
-import { upload_cookie, download_cookie, load_data, save_data, sleep, uploadSiteProfile, downloadSiteProfile, browser_load_all, isSiteExpired, settleSiteSync } from '../utils/functions';
+import { upload_cookie, download_cookie, load_data, save_data, sleep, uploadSiteProfile, downloadSiteProfile, browser_load_all, isSiteExpired, settleSiteSync, migrateSettings, isClassicConfig, CLASSIC_UPLOAD_KEY, CLASSIC_DOWNLOAD_KEY } from '../utils/functions';
 import type { SiteProfile, SiteSyncSetting } from '../utils/functions';
 import browser from 'webextension-polyfill';
 
-// 按网站模式：每个配置各自上传或下载，互不影响
+// 到点就该同步了：间隔小于 1 表示每分钟都同步
+const isSyncMinute = (interval: number, minute_count: number): boolean => {
+  const parsed = parseInt(String(interval));
+  return parsed < 1 || minute_count % parsed == 0;
+};
+
+// 单独网站：每个配置各自上传或下载，互不影响
 async function syncSiteProfiles(): Promise<void> {
   const setting: SiteSyncSetting = await load_data("SITE_SYNC_SETTING");
   const profiles: SiteProfile[] = await load_data("SITE_PROFILES");
-  // 没配置时 load_data 返回 []，不是数组就当作没有网站
-  const list = Array.isArray(profiles) ? profiles : [];
-  if (!setting?.enabled || !Array.isArray(profiles) || list.length === 0) return;
+  // 没配置时 load_data 返回 []，不是对象就当作没有开启
+  if (!setting || typeof setting !== 'object' || Array.isArray(setting)) return;
+  // 上传端、下载端各有自己的开关
+  const list = (Array.isArray(profiles) ? profiles : []).filter(profile =>
+    profile.direction == 'down' ? setting.down_enabled !== 0 : setting.up_enabled !== 0);
+  if (list.length === 0) return;
 
   // Get current minute count
   const now = new Date();
@@ -111,86 +120,77 @@ export default defineBackground(() => {
 
   browser.alarms.onAlarm.addListener(async a => {
     if (a.name == 'bg_1_minute') {
-      // 先跑按网站模式：下面的经典逻辑在保活分支里会提前 return
+      // 界面改成上传端 / 下载端之后的存储迁移，可以重复执行
+      await migrateSettings();
+
       await syncSiteProfiles();
 
-      // console.log( 'bg_1_minute' );
-      const config = await load_data("COOKIE_SYNC_SETTING");
-      if (config) {
-        if (config.type && config.type == 'pause') {
-          console.log("Pause mode, no sync");
-          return true;
-        }
+      // Get current minute count
+      const now = new Date();
+      const minute_count = (now.getDate() * 24 + now.getHours()) * 60 + now.getMinutes();
 
-        // Get current minute count
-        const now = new Date();
-        const minute = now.getMinutes();
-        const hour = now.getHours();
-        const day = now.getDate();
-        const minute_count = (day * 24 + hour) * 60 + minute;
+      // 全部接收：下载端自己的配置，按自己的间隔
+      const download = await load_data(CLASSIC_DOWNLOAD_KEY);
+      if (isClassicConfig(download) && download.type == 'down' && download.uuid && isSyncMinute(download.interval, minute_count)) {
+        console.log(`Execute download ${minute_count} ${download.interval}`);
+        // Download cookies from server and write to local
+        const result = await download_cookie(download);
+        if (result && result['action'] == 'done')
+          console.log("Download success");
+        else
+          console.log(result);
+      }
 
-        if (config.uuid) {
-          // If current minute count is divisible by interval, execute sync
-          if (parseInt(config.interval) < 1 || minute_count % config.interval == 0) {
-            // Start sync
-            console.log(`Execute sync ${minute_count} ${config.interval}`);
-            if (config.type && config.type == 'down') {
-              // Download cookies from server and write to local
-              const result = await download_cookie(config);
-              if (result && result['action'] == 'done') 
-                console.log("Download success");
-              else
-                console.log(result);
-            } else {
-              const result = await upload_cookie(config);
-              if (result && result['action'] == 'done') 
-                console.log("Upload success");
-              else
-                console.log(result);
-            }
-          } else {
-            // console.log(`Not sync time yet ${minute_count} ${config.interval}`);
-          }
-        }
+      // 全部共享：上传端自己的配置，按自己的间隔
+      const upload = await load_data(CLASSIC_UPLOAD_KEY);
+      if (isClassicConfig(upload) && upload.type == 'up' && upload.uuid && isSyncMinute(upload.interval, minute_count)) {
+        console.log(`Execute upload ${minute_count} ${upload.interval}`);
+        const result = await upload_cookie(upload);
+        if (result && result['action'] == 'done')
+          console.log("Upload success");
+        else
+          console.log(result);
+      }
 
-        if (config.keep_live) {
-          // Split by lines, each line format: url|interval
-          const keep_live = config.keep_live?.trim()?.split("\n");
-          for (let i = 0; i < keep_live.length; i++) {
-            const line = keep_live[i];
-            // 如果 line 以 #开头，则跳过
-            if (line.trim().startsWith("#")) continue;
-            const parts = line.split("|");
-            const url = parts[0];
-            const interval = parts[1] ? parseInt(parts[1]) : 60;
-            if (interval > 0 && minute_count % interval == 0) {
-              // Start visit
-              console.log(`keep live ${url} ${minute_count} ${interval}`);
-              
-              // Check if target page is already open, if so, don't open again
-              // Besides being unnecessary, it also avoids duplicate opening due to network delays
-              const [exists_tab] = await browser.tabs.query({"url": `${url.trim().replace(/\/+$/, '')}/*`});
-              if (exists_tab && exists_tab.id) {
-                console.log(`tab exists ${exists_tab.id}`, exists_tab);
-                if (!exists_tab.active) {
-                  // refresh tab
-                  console.log(`Background status, refresh page`);   
-                  await browser.tabs.reload(exists_tab.id);
-                } else {
-                  console.log(`Foreground status, skip`);   
-                }
-                return true;
+      // 保活只跟上传端的配置；暂停自动上传时保活也停，和原版一致
+      if (isClassicConfig(upload) && upload.type == 'up' && upload.keep_live) {
+        // Split by lines, each line format: url|interval
+        const keep_live = upload.keep_live.trim().split("\n");
+        for (let i = 0; i < keep_live.length; i++) {
+          const line = keep_live[i];
+          // 如果 line 以 #开头，则跳过
+          if (line.trim().startsWith("#")) continue;
+          const parts = line.split("|");
+          const url = parts[0];
+          const interval = parts[1] ? parseInt(parts[1]) : 60;
+          if (interval > 0 && minute_count % interval == 0) {
+            // Start visit
+            console.log(`keep live ${url} ${minute_count} ${interval}`);
+
+            // Check if target page is already open, if so, don't open again
+            // Besides being unnecessary, it also avoids duplicate opening due to network delays
+            const [exists_tab] = await browser.tabs.query({"url": `${url.trim().replace(/\/+$/, '')}/*`});
+            if (exists_tab && exists_tab.id) {
+              console.log(`tab exists ${exists_tab.id}`, exists_tab);
+              if (!exists_tab.active) {
+                // refresh tab
+                console.log(`Background status, refresh page`);
+                await browser.tabs.reload(exists_tab.id);
               } else {
-                console.log(`tab not exists, open in background`);
+                console.log(`Foreground status, skip`);
               }
+              // 这个网址已经开着，接着看下一行
+              continue;
+            } else {
+              console.log(`tab not exists, open in background`);
+            }
 
-              // chrome tab create 
-              const tab = await browser.tabs.create({"url": url, "active": false, "pinned": true});
-              // Wait 5 seconds then close
-              await sleep(5000);
-              if (tab.id) {
-                await browser.tabs.remove(tab.id);
-              }
+            // chrome tab create
+            const tab = await browser.tabs.create({"url": url, "active": false, "pinned": true});
+            // Wait 5 seconds then close
+            await sleep(5000);
+            if (tab.id) {
+              await browser.tabs.remove(tab.id);
             }
           }
         }

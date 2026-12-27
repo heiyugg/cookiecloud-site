@@ -53,6 +53,19 @@
     font-weight: 500;
   }
 
+  /* 分区标题、可点开的一行标题、折叠的高级设置 */
+  .section-title {
+    @apply text-sm font-medium text-gray-800;
+  }
+
+  .card-toggle {
+    @apply w-full flex items-start justify-between text-left cursor-pointer;
+  }
+
+  .advanced > summary {
+    @apply text-xs cursor-pointer text-gray-600;
+  }
+
   /* 按网站模式 */
   .profile-card {
     @apply border rounded-lg p-3 mb-3;
@@ -200,6 +213,14 @@
 
   #app h2 {
     color: #ecf0f1;
+  }
+
+  .section-title {
+    color: #ecf0f1;
+  }
+
+  .advanced > summary {
+    color: #bdc3c7;
   }
 
   /* 标签与说明文字 */

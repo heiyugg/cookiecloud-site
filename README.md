@@ -36,9 +36,9 @@ We apologize for any inconvenience this may cause 🙇🏻‍♂️
 
 ![](images/20230121092535.png)  
 
-## Per-site Mode (a separate end-to-end password for each site)
+## Per-site sharing (a separate end-to-end password for each site)
 
-In classic mode one UUID plus one password maps to a single bundle on the server, so sharing one site means handing over everything. Per-site mode gives every site its own encryption password, so a single site can be shared on its own. **No server-side changes are needed.**
+Under "Share everything" (the stock classic mode) one UUID plus one password maps to a single bundle on the server, so sharing one site means handing over everything. "Individual sites" gives every site its own encryption password, so a single site can be shared on its own. **No server-side changes are needed.**
 
 How it works: the extension derives a storage key locally from the shared UUID, the site ID and that site's password. The server only ever sees that key, never the UUID, the site or the password.
 
@@ -47,17 +47,24 @@ storage key = hex( PBKDF2-SHA256( "cookiecloud-site-v1\n{UUID}\n{site id}\n{pass
 The existing encryption and API are then used as they are: the storage key acts as the UUID for /update and /get
 ```
 
+The popup is split into two tabs by what you want to do:
+
+- **Upload** (I share with others): "Share everything" is the stock classic mode, where readers use the UUID and password to read every cookie; "Individual sites" shares site by site, with an optional expiry per site
+- **Download** (I receive from others): "Receive everything" reads every cookie stored under a UUID and password; "Individual sites" is where share codes are imported
+- The Upload and Download tabs keep their own UUID and password, so one person can share and receive at the same time
+- The server address and sync interval at the top apply to every share and subscription. Changing the server address moves the shares and subscriptions that use it
+
 Usage:
 
-1. Sharer: switch the extension to "Per-site mode", click "Share a site", enter the URL, preview the cookies that will be included, and save to get a share code
-2. Recipient: switch to "Per-site mode" and click "Import share code"; alternatively add the site manually with server address, shared UUID, URL and the site password
+1. Sharer: open the "Upload" tab, click "Share a site", enter the URL and optionally pick an expiry; "Preview" shows the cookies that will be included, and saving gives you a share code
+2. Recipient: open the "Download" tab and click "Import share code"; alternatively click "Add manually" and enter server address, shared UUID, URL and the site password
 3. To receive with the stock extension or any existing tool, enter the derived key shown under the share code as the UUID and the site password as the password
 
-Differences from classic mode:
+Differences from "Share everything":
 
 - Domains are matched strictly by suffix (`qq.com` no longer sweeps in `xqq.com`), and a site may cover several domains
 - A wrong password yields a different key, so the server answers 404 and the ciphertext cannot even be fetched
-- "Revoke and rotate" writes a revocation marker to the old key: the old share code stops working immediately and per-site recipients delete that site's cookies locally
+- "Revoke and rotate" writes a revocation marker to the old key: the old share code stops working immediately and the recipient's extension deletes that site's cookies locally
 - The ciphertext format is identical to classic mode, so existing decryptors keep working
 
 ### Expiry

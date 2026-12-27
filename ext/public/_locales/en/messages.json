@@ -6,14 +6,8 @@
         "message": "CookieCloud is a tool for syncing browser cookies to a self-hosted server.",
         "description": "Uses end-to-end encryption to ensure your cookies are secure."
     },
-    "test": {
-        "message": "Test"
-    },
     "fullMessagePlease": {
         "message": "Please fill in all the information"
-    },
-    "actionNotAllowedInPause": {
-        "message": "This action cannot be performed while paused"
     },
     "success": {
         "message": "Success"
@@ -21,20 +15,98 @@
     "failedCheckInfo": {
         "message": "Failed, please check if the information entered is correct"
     },
-    "saveSucess": {
-        "message": "Save Successful"
+    "tabUp": {
+        "message": "Upload"
     },
-    "workingMode": {
-        "message": "Mode"
+    "tabDown": {
+        "message": "Download"
     },
-    "upToServer": {
-        "message": "Upload to Server"
+    "tabUpHint": {
+        "message": "Encrypt and upload this browser's cookies to the server to share them with others or your own devices"
     },
-    "overwriteToBrowser": {
-        "message": "Overwrite to Browser"
+    "tabDownHint": {
+        "message": "Receive cookies shared by others and write them into this browser"
     },
-    "pauseSync": {
-        "message": "Pause Sync"
+    "secAllUp": {
+        "message": "Share everything"
+    },
+    "secAllDown": {
+        "message": "Receive everything"
+    },
+    "secAllUpHint": {
+        "message": "Uploads every site's cookies. Anyone with the UUID and password can read them, including the stock extension"
+    },
+    "secAllDownHint": {
+        "message": "Reads everything stored under the UUID and password and overwrites this browser's cookies"
+    },
+    "secSite": {
+        "message": "Individual sites"
+    },
+    "secSiteUpHint": {
+        "message": "Each site gets its own password and optional expiry"
+    },
+    "secSiteDownHint": {
+        "message": "Import a share code, or add one by hand"
+    },
+    "autoUpShort": {
+        "message": "Auto upload"
+    },
+    "autoDownShort": {
+        "message": "Auto download"
+    },
+    "classicOff": {
+        "message": "Off"
+    },
+    "classicOnUp": {
+        "message": "Auto upload on"
+    },
+    "classicOnDown": {
+        "message": "Auto download on"
+    },
+    "startAutoUp": {
+        "message": "Start auto upload"
+    },
+    "startAutoDown": {
+        "message": "Start auto download"
+    },
+    "pauseAutoUp": {
+        "message": "Pause auto upload"
+    },
+    "pauseAutoDown": {
+        "message": "Pause auto download"
+    },
+    "manualUp": {
+        "message": "Upload now"
+    },
+    "manualDown": {
+        "message": "Download now"
+    },
+    "classicNeedKey": {
+        "message": "Enter the UUID and password first"
+    },
+    "classicStartedUp": {
+        "message": "Auto upload is on. Anything you enter from now on is saved automatically"
+    },
+    "classicStartedDown": {
+        "message": "Auto download is on. Anything you enter from now on is saved automatically"
+    },
+    "classicAutoSave": {
+        "message": "Entries are saved automatically; there is no save button"
+    },
+    "advanced": {
+        "message": "Advanced"
+    },
+    "copyUuid": {
+        "message": "Copy UUID"
+    },
+    "copyPassword": {
+        "message": "Copy password"
+    },
+    "uuidRegenTip": {
+        "message": "If you change the UUID, readers must switch to the new one"
+    },
+    "keepLiveNote": {
+        "message": "Keep-alive also stops while auto upload is paused"
     },
     "overwriteModeDesp": {
         "message": "Overwrite mode is mainly used for cloud and read-only browsers. Overwriting Cookies and Local Storage may cause current browser login and modification operations to fail; moreover, some websites do not allow the same cookie to be logged in on multiple browsers at the same time, which may cause account logouts on other browsers."
@@ -44,6 +116,9 @@
     },
     "serverHostPlaceholder": {
         "message": "Please enter server address"
+    },
+    "serverHostTip": {
+        "message": "Applies to every share; changing it moves the ones that use it"
     },
     "uuid": {
         "message": "User KEY · UUID"
@@ -108,15 +183,6 @@
     "cookieKeepLivePlaceholder": {
         "message": "Periodically refresh URL in the background to simulate user activity. One URL per line, default 60 minutes, can specify refresh time with URL|minutes format"
     },
-    "keepLiveStop": {
-        "message": "Pause Sync and Keep Alive"
-    },
-    "syncManual": {
-        "message": "Manual Sync"
-    },
-    "save": {
-        "message": "Save"
-    },
     "copySuccess": {
         "message": "Copied to clipboard"
     },
@@ -138,18 +204,6 @@
     "cryptoAesCbcFixedDesc": {
         "message": "Uses standard AES-128-CBC algorithm with fixed IV (0x0)"
     },
-    "smClassic": {
-        "message": "Classic mode"
-    },
-    "smSite": {
-        "message": "Per-site mode"
-    },
-    "smIntro": {
-        "message": "Each site gets its own encryption password, so you can share one site's cookies on their own. The server only ever sees a key derived from the shared UUID, the site ID and the site password; without the password the data cannot even be located."
-    },
-    "smEnable": {
-        "message": "Enable per-site sync"
-    },
     "smSharedUuid": {
         "message": "Shared UUID"
     },
@@ -165,8 +219,14 @@
     "smManual": {
         "message": "Add manually"
     },
-    "smNoProfiles": {
-        "message": "No sites yet. Click \"Share a site\" to share one of yours, or \"Import share code\" to receive one."
+    "smNoProfilesUp": {
+        "message": "No shared sites yet. Click \"Share a site\" to share one of yours."
+    },
+    "smNoProfilesDown": {
+        "message": "No received sites yet. Click \"Import share code\" and paste the code you were given."
+    },
+    "smUuidTip": {
+        "message": "Changing it only affects new shares"
     },
     "smSiteUrl": {
         "message": "Site URL"
@@ -220,7 +280,7 @@
         "message": "Local Storage: $1"
     },
     "smPreviewExcluded": {
-        "message": "Only the listed domains and their subdomains are included, unlike the substring matching in classic mode"
+        "message": "Only the listed domains and their subdomains are included; unrelated domains are not swept in by substring matching"
     },
     "smSaveShare": {
         "message": "Save and upload"
@@ -241,7 +301,7 @@
         "message": "Share code"
     },
     "smShareCodeTip": {
-        "message": "The other person clicks \"Import share code\" in per-site mode and pastes it. The code contains the password, so send it over a secure channel."
+        "message": "The other person clicks \"Import share code\" in the Download tab and pastes it. The code contains the password, so send it over a secure channel."
     },
     "smLegacyCompat": {
         "message": "Using the stock extension: enter the derived key below as the UUID and the site password as the password."

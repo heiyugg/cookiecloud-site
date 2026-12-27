@@ -6,17 +6,9 @@
         "message": "CookieCloud是一款向自架服务器同步浏览器Cookie的工具。",
         "description":"采用端对端加密，保证您的Cookie安全。"
     },
-    "test":
-    {
-        "message":"测试"
-    },
     "fullMessagePlease":
     {
         "message":"请填写完整的信息"
-    },
-    "actionNotAllowedInPause":
-    {
-        "message":"暂停状态下无法进行此操作"
     },
     "success":
     {
@@ -26,23 +18,129 @@
     {
         "message":"失败，请检查填写的信息是否正确"
     },
-    "saveSucess":
+    "tabUp":
     {
-        "message":"保存成功"
+        "message":"上传端"
     },
-    "workingMode":
+    "tabDown":
     {
-        "message":"工作模式"
+        "message":"下载端"
     },
-    "upToServer":{
-        "message":"上传到服务器"
-    },
-    "overwriteToBrowser":{
-        "message":"覆盖到浏览器"
-    },
-    "pauseSync":
+    "tabUpHint":
     {
-        "message":"暂停同步"
+        "message":"把本机的 Cookie 加密上传到服务器，分享给别人或自己的其他设备"
+    },
+    "tabDownHint":
+    {
+        "message":"接收别人共享的 Cookie，写入本机浏览器"
+    },
+    "secAllUp":
+    {
+        "message":"全部共享"
+    },
+    "secAllDown":
+    {
+        "message":"全部接收"
+    },
+    "secAllUpHint":
+    {
+        "message":"上传本机所有网站的 Cookie。对方凭 UUID 和密码即可读取，用原版扩展也可以"
+    },
+    "secAllDownHint":
+    {
+        "message":"按 UUID 和密码读取服务器上的全部 Cookie，覆盖到本机浏览器"
+    },
+    "secSite":
+    {
+        "message":"单独网站"
+    },
+    "secSiteUpHint":
+    {
+        "message":"每个网站单独一个密码，可以单独设到期时间"
+    },
+    "secSiteDownHint":
+    {
+        "message":"导入别人给的分享码，或手动填写"
+    },
+    "autoUpShort":
+    {
+        "message":"自动上传"
+    },
+    "autoDownShort":
+    {
+        "message":"自动下载"
+    },
+    "classicOff":
+    {
+        "message":"未开启"
+    },
+    "classicOnUp":
+    {
+        "message":"自动上传已开启"
+    },
+    "classicOnDown":
+    {
+        "message":"自动下载已开启"
+    },
+    "startAutoUp":
+    {
+        "message":"开始自动上传"
+    },
+    "startAutoDown":
+    {
+        "message":"开始自动下载"
+    },
+    "pauseAutoUp":
+    {
+        "message":"暂停自动上传"
+    },
+    "pauseAutoDown":
+    {
+        "message":"暂停自动下载"
+    },
+    "manualUp":
+    {
+        "message":"手动上传"
+    },
+    "manualDown":
+    {
+        "message":"手动下载"
+    },
+    "classicNeedKey":
+    {
+        "message":"请先填写 UUID 和端对端加密密码"
+    },
+    "classicStartedUp":
+    {
+        "message":"已开启自动上传，之后填写的内容会自动保存"
+    },
+    "classicStartedDown":
+    {
+        "message":"已开启自动下载，之后填写的内容会自动保存"
+    },
+    "classicAutoSave":
+    {
+        "message":"填写的内容会自动保存，不需要点保存"
+    },
+    "advanced":
+    {
+        "message":"高级设置"
+    },
+    "copyUuid":
+    {
+        "message":"复制 UUID"
+    },
+    "copyPassword":
+    {
+        "message":"复制密码"
+    },
+    "uuidRegenTip":
+    {
+        "message":"换了 UUID，读取的人也要跟着改"
+    },
+    "keepLiveNote":
+    {
+        "message":"暂停自动上传时，保活也会停止"
     },
     "overwriteModeDesp":
     {
@@ -55,6 +153,10 @@
     "serverHostPlaceholder":
     {
         "message":"请输入服务器地址"
+    },
+    "serverHostTip":
+    {
+        "message":"对所有共享和接收生效，改了会一起换过去"
     },
     "uuid":
     {
@@ -140,18 +242,6 @@
     {
         "message":"定时后台刷新URL，模拟用户活跃。一行一个URL，默认60分钟，可用 URL|分钟数 的方式指定刷新时间"
     },
-    "keepLiveStop":
-    {
-        "message":"暂停同步和保活"
-    },
-    "syncManual":
-    {
-        "message":"手动同步"
-    },
-    "save":
-    {
-        "message":"保存"
-    },
     "copySuccess":
     {
         "message":"已复制到剪贴板"
@@ -180,22 +270,6 @@
     {
         "message":"使用标准 AES-128-CBC 算法，IV固定为 0x0"
     },
-    "smClassic":
-    {
-        "message":"经典模式"
-    },
-    "smSite":
-    {
-        "message":"按网站模式"
-    },
-    "smIntro":
-    {
-        "message":"每个网站有独立的加密密码，可以把某一个网站的 Cookie 单独分享给别人。服务器只会看到一串由「公用 UUID + 网站标识 + 网站密码」派生出来的键，拿不到密码就定位不到密文。"
-    },
-    "smEnable":
-    {
-        "message":"启用按网站同步"
-    },
     "smSharedUuid":
     {
         "message":"公用 UUID"
@@ -216,9 +290,17 @@
     {
         "message":"手动添加接收"
     },
-    "smNoProfiles":
+    "smNoProfilesUp":
     {
-        "message":"还没有网站。点「共享一个网站」把某个网站给别人，或点「导入分享码」接收别人共享的网站。"
+        "message":"还没有共享出去的网站。点「共享一个网站」把某个网站单独给别人。"
+    },
+    "smNoProfilesDown":
+    {
+        "message":"还没有接收的网站。点「导入分享码」粘贴别人给你的分享码。"
+    },
+    "smUuidTip":
+    {
+        "message":"更换只影响之后新建的共享"
     },
     "smSiteUrl":
     {
@@ -290,7 +372,7 @@
     },
     "smPreviewExcluded":
     {
-        "message":"只包含域名组及其子域名，不会像经典模式那样按子串匹配"
+        "message":"只包含域名组及其子域名，不会按子串匹配带上不相干的域名"
     },
     "smSaveShare":
     {
@@ -318,7 +400,7 @@
     },
     "smShareCodeTip":
     {
-        "message":"对方在「按网站模式」里点「导入分享码」并粘贴即可。分享码里含有密码，请通过安全渠道发送。"
+        "message":"对方在「下载端」里点「导入分享码」并粘贴即可。分享码里含有密码，请通过安全渠道发送。"
     },
     "smLegacyCompat":
     {
